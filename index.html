@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>🎂 HBD Astrid</title>
+<style>
+body{ font-family:Arial; text-align:center; background:linear-gradient(to right,pink,lightblue); margin:0; padding:0;}
+#box{background:white; width:90%; max-width:700px; margin:20px auto; padding:20px; border-radius:15px; box-shadow:0 0 20px gray;}
+button{padding:10px 20px; margin:10px; font-size:16px; border:none; border-radius:6px; background:orange; color:white; cursor:pointer; transition:0.2s;}
+button:hover{background:red;}
+/* Galeri */
+.photos{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px;}
+.photos .photoCard{width:140px; text-align:center;}
+.photos img{width:100%; height:100px; object-fit:cover; border-radius:10px; cursor:pointer; transition:0.3s;}
+.photos img:hover{transform:scale(1.15); filter:brightness(1.2);}
+.photos p{margin:5px 0 0 0; font-size:14px; color:#333;}
+/* Popup */
+#popup{display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;}
+.popupCard{background:#222; padding:20px; border-radius:15px; width:260px; text-align:center; color:white; box-shadow:0 0 20px black;}
+.popupCard img{width:200px; height:200px; object-fit:cover; border-radius:12px; margin-bottom:10px;}
+/* Jumpscare */
+#jumpscare{display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:black; justify-content:center; align-items:center; z-index:10000;}
+#jumpscare img{max-width:90%; max-height:90%;}
+/* Mini Game */
+#gameArea{display:none; margin-top:10px;}
+.cell{width:24px; height:24px; position:relative;}
+.wall{background:#0033ff;}
+.player img, .enemy img{width:100%; height:100%; border-radius:50%;}
+.fruit img{width:18px; height:18px; position:absolute; left:3px; top:3px;}
+#controls button{font-size:20px; padding:8px 16px; margin:2px;}
+#winScreen{display:none; margin-top:10px;}
+#winScreen img{width:200px; border-radius:10px;}
+/* Pesan & Kesan */
+#giftBox{width:150px; height:150px; margin:20px auto; background:gold; border-radius:15px; display:flex; justify-content:center; align-items:center; font-size:24px; font-weight:bold; color:white; cursor:pointer; box-shadow:0 0 10px #444;}
+#messageReveal{display:none; margin-top:10px; border:2px solid #444; padding:10px; border-radius:8px; min-height:50px; width:80%; margin:auto; font-size:16px; white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<div id="box">
+<h1>🎂 HBD Astrid 🎂</h1>
+<h1>🎂 Happy Bronjol Day 🎂</h1>
+<p id="story">(sorry masih jelek + banyak bug, maklum pemula)</p>
+<button onclick="startGameMenu()">🎮 Mini Game</button>
+<button onclick="showGalleryMenu()">🖼 Galeri Foto</button>
+<button onclick="showHadiahMenu()">✏️  Kuis</button>
+<button onclick="showPesanMenu()">🎁 Pesan </button>
+<button onclick="playMusic()">🎵 Musik</button>
+<button onclick="confetti()">Tombol random</button>
+
+<!-- Pesan & Kesan -->
+<div id="pesanArea" style="display:none;">
+<h2>Pesan</h2>
+<p>Klik kotak hadiah untuk membuka pesan dari oci!</p>
+<div id="giftBox" onclick="openGift()">🎁</div>
+<div id="messageReveal"><p id="typedMessage"></p></div>
+<button onclick="closePesan()">Tutup Pesan & Kesan</button>
+</div>
+
+<!-- Galeri Foto -->
+<div id="galleryArea" style="display:none;">
+<h2>Galeri Foto</h2>
+
+<div class="photos">
+
+<script>
+
+const photoDescriptions = [
+"Numpang di siring liat sunset",
+"Manyum",
+"Lah ini kan di rumah gue",
+"Kondenya gak sengaja jadi besar",
+"'Apa tuh'",
+"Apa",
+"'Ngapain ya' ahh pose",
+"'High cortisol'",
+"'Low cortisol'",
+"Ngapin liat kebelakang? nyontek ya",
+"Pamer mic pas main roblok",
+"Boneka apa ni",
+"Epstine File",
+"Yudi anak haram gak sih",
+"Suami Osi jangan di Ambil!",
+"Ini juga my husband jangan di ambil",
+"iw si Tempermental",
+"Saha iki cik",
+"Si Diabetes botak"
+];
+
+for(let i=1;i<=19;i++){
+
+  let desc = photoDescriptions[i-1] || "Kenangan indah";
+
+  document.write(`
+  <div class="photoCard">
+    <img src="images/foto${i}.jpg" onclick="showPopup(this.src,'${desc}')">
+    <p>${desc}</p>
+  </div>
+  `);
+
+}
+
+</script>
+
+</div>
+
+<button onclick="closeGallery()">Tutup Galeri</button>
+</div>
+
+<!-- Quiz -->
+<div id="quizArea" style="display:none;">
+<h2>🎁 Kuis 🎁</h2>
+<p>Jawab pertanyaan dengan benar! nanti kalau salah di hukum,hm</p>
+<div id="quizContainer"></div>
+<p>Skor: <span id="quizScore">0</span></p>
+<div id="quizResult" style="display:none;"></div>
+<button onclick="startQuiz()">Mulai / Coba Lagi</button>
+<button onclick="closeQuiz()">Tutup Kuis</button>
+</div>
+
+<!-- Mini Game -->
+<div id="gameArea">
+<h2>Bantu choso menyelamatkan Yuji!</h2>
+<p>Kumpulkan 6 jiwa Yuji sebelum diambil Mahito, Hindari di tangkap Mahito</p>
+<p>Skor: <span id="score">0</span></p>
+<div id="game" style="display:grid; grid-template-columns:repeat(20,1fr); max-width:480px; margin:auto;"></div>
+<div id="controls">
+<button onclick="move('up')">⬆️</button><br>
+<button onclick="move('left')">⬅️</button>
+<button onclick="move('down')">⬇️</button>
+<button onclick="move('right')">➡️</button>
+</div>
+<div id="winScreen" style="display:none;">
+<h2>🎉 Yey! Kamu Menang! 🎉</h2>
+<p>Kamu berhasil membantu Choso menyelamatkan adiknya!</p>
+<img src="images/win.jpg">
+</div>
+<button onclick="closeGame()">Tutup Game</button>
+</div>
+
+<!-- Popup Foto -->
+<div id="popup"><div class="popupCard"><img id="popupImg"><p id="popupText"></p><button onclick="closePopup()">Tutup</button></div></div>
+
+<!-- Jumpscare -->
+<div id="jumpscare"><img id="jumpscareImg"></div>
+
+<audio id="music" src="images/music.mp3"></audio>
+<audio id="jumpSound" src="images/jumpscare.mp3"></audio>
+</div>
+
+<script>
+// ================= Musik & Confetti =================
+const music=document.getElementById("music");
+const jumpSound=document.getElementById("jumpSound");
+function playMusic(){music.play(); document.getElementById("story").innerText="🎵 Musik diputar!";}
+function confetti(){
+  for(let i=0;i<50;i++){
+    let c=document.createElement("div");
+    c.style.position="absolute"; c.style.width="8px"; c.style.height="8px"; c.style.borderRadius="50%";
+    c.style.left=Math.random()*100+"vw"; c.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+  document.getElementById("story").innerText="Oci cwenya Nanami dan Higuruma, tidak bisa di ganggu gugat";
+}
+
+// ================= Menu =================
+let enemyInterval=null;
+function hideAll(){
+  document.getElementById("gameArea").style.display="none";
+  document.getElementById("galleryArea").style.display="none";
+  document.getElementById("pesanArea").style.display="none";
+  document.getElementById("quizArea").style.display="none";
+  if(enemyInterval){clearInterval(enemyInterval); enemyInterval=null;}
+}
+function showGalleryMenu(){hideAll(); document.getElementById("galleryArea").style.display="block";}
+function showHadiahMenu(){hideAll(); document.getElementById("quizArea").style.display="block";}
+function showPesanMenu(){hideAll(); document.getElementById("pesanArea").style.display="block";}
+
+// ================= Popup Foto =================
+function showPopup(img,text){document.getElementById("popupImg").src=img;document.getElementById("popupText").innerText=text;document.getElementById("popup").style.display="flex";}
+function closePopup(){document.getElementById("popup").style.display="none";}
+function closeGallery(){document.getElementById("galleryArea").style.display="none";}
+
+// ================= Pesan & Kesan =================
+const hiddenMessage="🎉 HABEDE ASTRID BRILIAN .A moga panjang umur, sehat selalu,cita-citanya tercapai, bisa membanggakan ortunya,impiannya tercapai(kecuali nikahin Bakugo dan karakter fiksi yang lain), bisa ceria terus, dan dapat kue.yey!🥳 maaf ya oci cuman bisa kasih ucapan melalui web itupun masih gak terlalu bagus (nanti oci belajar lagi buat web yang bagus). Astrid jadi anak yang selalu baik dan ceria ya, kalau bisa sesekali tegas berani kasih keluar pendapat sendiri. Kalau boleh jujur Astrid salah satu teman yang oci bisa percaya buat bercerita. Oci minta maaf kalau misalnya kadang sering tinggal Astrid atau buat Astrid sakit hati :( untung Astrid masih punya teman yang setia kayak Resti dan Wina, Oci senang kok kalau lihat kamu senang juga apalagi kalau main sesama manusia. udahya segini dulu, Jangan lupa mie ayanya(jarang-jarang loh aku serius gemoy gini). HABEDE KE 16 TAHUN ASTRID                                          -Nanami's Wife";
+function openGift(){
+  const box=document.getElementById("giftBox");
+  const message=document.getElementById("messageReveal");
+  box.style.transform="scale(1.1) rotate(10deg)";
+  setTimeout(()=>{
+    box.style.transform="scale(0) rotate(720deg)";
+    message.style.display="block";
+    typeMessage(hiddenMessage);
+  },500);
+}
+function typeMessage(msg){
+  const display=document.getElementById("typedMessage"); display.innerText="";
+  let i=0;
+  function typeChar(){ if(i<msg.length){display.innerText+=msg[i]; i++; setTimeout(typeChar,30);} }
+  typeChar();
+}
+function closePesan(){hideAll(); document.getElementById("giftBox").style.transform="scale(1) rotate(0deg)"; document.getElementById("messageReveal").style.display="none";}
+
+// ================= Mini Game Pac-Man =================
+let width=20, size=400, cells=[], map=[], playerIndex, enemyIndex, score=0, fruitPositions=[], gameOver=false;
+function initializeGame(){
+  gameOver=false; score=0; fruitPositions=[]; document.getElementById("score").innerText=score;
+  const game=document.getElementById("game"); game.innerHTML=""; cells=[]; map=[];
+  for(let i=0;i<size;i++){if(i<width||i>=size-width||i%width===0||i%width===width-1||i%37===0||i%53===0) map.push(1); else map.push(0);}
+  do{playerIndex=Math.floor(Math.random()*size);}while(map[playerIndex]===1);
+  do{enemyIndex=Math.floor(Math.random()*size);}while(map[enemyIndex]===1 || enemyIndex===playerIndex);
+  while(fruitPositions.length<6){let pos=Math.floor(Math.random()*size); if(map[pos]===0 && pos!==playerIndex && pos!==enemyIndex && !fruitPositions.includes(pos)) fruitPositions.push(pos);}
+  map.forEach((cell,i)=>{
+    const div=document.createElement("div"); div.classList.add("cell");
+    if(cell===1) div.classList.add("wall");
+    else if(fruitPositions.includes(i)){
+      const fruit=document.createElement("div"); fruit.classList.add("fruit");
+      const img=document.createElement("img"); img.src="images/fruit.png"; fruit.appendChild(img); div.appendChild(fruit);
+    }
+    game.appendChild(div);
+  });
+  cells=document.querySelectorAll(".cell"); drawPlayer(); drawEnemy();
+  if(enemyInterval) clearInterval(enemyInterval);
+  enemyInterval=setInterval(moveEnemy,400);
+}
+function drawPlayer(){cells[playerIndex].classList.add("player"); cells[playerIndex].innerHTML='<img src="images/player.png">';}
+function removePlayer(){cells[playerIndex].classList.remove("player"); cells[playerIndex].innerHTML="";}
+function drawEnemy(){cells[enemyIndex].classList.add("enemy"); cells[enemyIndex].innerHTML='<img src="images/enemy.png">';}
+function removeEnemy(){cells[enemyIndex].classList.remove("enemy"); cells[enemyIndex].innerHTML="";}
+function move(direction){if(gameOver) return; removePlayer(); let next=playerIndex; if(direction==="up") next-=width; if(direction==="down") next+=width; if(direction==="left") next-=1; if(direction==="right") next+=1; if(next>=0 && next<size && !cells[next].classList.contains("wall")) playerIndex=next; eatFruit(playerIndex,true); drawPlayer(); checkEnemy();}
+function moveEnemy(){if(gameOver) return; removeEnemy(); let moves=[-1,1,-width,width]; let bestMove=enemyIndex, bestDist=9999; moves.forEach(m=>{let next=enemyIndex+m;if(next>=0 && next<size && !cells[next].classList.contains("wall")){let dx=(next%width)-(playerIndex%width), dy=Math.floor(next/width)-Math.floor(playerIndex/width); let dist=Math.abs(dx)+Math.abs(dy); if(dist<bestDist){bestDist=dist; bestMove=next;}}}); enemyIndex=bestMove; eatFruit(enemyIndex,false); drawEnemy(); checkEnemy();}
+function checkEnemy(){if(playerIndex===enemyIndex && !gameOver){gameOver=true; clearInterval(enemyInterval); showJumpscare("images/scary.jpg"); setTimeout(initializeGame,1500);}}
+function eatFruit(index,player){const fruit=cells[index].querySelector(".fruit"); if(fruit){fruit.remove(); if(player) score+=10; document.getElementById("score").innerText=score; if(player) checkWin();}}
+function checkWin(){if(document.querySelectorAll(".fruit").length===0 && !gameOver){gameOver=true; clearInterval(enemyInterval); if(score>=60){document.getElementById("game").style.display="none"; document.getElementById("controls").style.display="none"; document.getElementById("winScreen").style.display="block";} else{showJumpscare("images/scary.jpg"); setTimeout(initializeGame,1500);}}}
+function startGameMenu(){hideAll(); document.getElementById("gameArea").style.display="block"; initializeGame();}
+function closeGame(){hideAll(); document.getElementById("controls").style.display="block"; document.getElementById("winScreen").style.display="none"; if(enemyInterval){clearInterval(enemyInterval); enemyInterval=null;}}
+
+// ================= Jumpscare =================
+function showJumpscare(img){
+  const div=document.getElementById("jumpscare");
+  const js=document.getElementById("jumpscareImg");
+  js.src=img;
+  div.style.display="flex";
+  jumpSound.play();
+  setTimeout(()=>{div.style.display="none";},1500);
+}
+
+// ================= Quiz =================
+const quizQuestions = [
+  {q:"Siapa habede hari ini?", a:"Astrid"},
+  {q:"Siapa cwo Astrid?", a:"Bakugo"},
+  {q:"Ini hari apa?", a:"Selasa"},
+  {q:"Siapa yang pernah mengejar Astrid?", a:"Ali"},
+  {q:"mie apa yang enak", a:"mie wow"},
+  {q:"Siapa guru yang paling Astrid cintai?", a:"Pak Alpha"},
+  {q:"Siapa paling mencintai Astrid?", a:"Ali"},
+  {q:"Apa warna favorite Astrid?", a:"Apapun yang berwarna soft"},
+  {q:"Kebalikan kata besar?", a:"Kecil"},
+  {q:"Enakan apa", a:"Mie ayam"},
+  {q:"Siapa yang tinggal di texas?", a:"Sandy Cheeks(teman spongbob,tupai)"},
+  {q:"Siapa cwo Astrid di YBC?", a:"Ayato Yuri"},
+  {q:"Siapa Lawyer paling Gokil saat menanggung kasus nyata?", a:"Hotman Paris"},
+  {q:"1+1=", a:"II"},
+  {q:"Apa fakultas yang diambil Higuruma?", a:"Fakultas Hukum"},
+  {q:"Apa Gender Kirara Hoshi?", a:"Pria Maco"},
+  {q:"Siapa Suami Oci gemoy?", a:"Nanami Kento"},
+  {q:"Siapa cwo oci?", a:"Hiromi Higuruma"},
+  {q:"kenapa Trump menyukai prabowo?", a:"Karena prabowo adalah pria yang tannguh"},
+  {q:"Siapa blonde Temperamen?", a:"Bakugo"}
+];
+
+const wrongAnswers = [
+"Bob","Mahito","Ultah Astrid","Mahito","indomie","Pak Rudi","Mahito","Apapun yang berwarna terang","Sedang","Bakso",
+"Himmel","Yui Tamura","Hiromi Higuruma","11","Fakultas Dukun","Gadis semok yang menarik perhatian tukang Judi","Nanami Kentot","Aoi Todo","Karena prabowo nyawit","Nanami"
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+
+function startQuiz(){
+    quizIndex = 0;
+    quizScore = 0;
+
+    document.getElementById("quizScore").innerText = quizScore;
+    document.getElementById("quizResult").style.display = "none";
+
+    showQuestion();
+}
+
+function showQuestion(){
+
+    if(quizIndex >= quizQuestions.length){
+        finishQuiz();
+        return;
+    }
+
+    const q = quizQuestions[quizIndex];
+    const correct = q.a;
+    const wrong = wrongAnswers[quizIndex];
+
+    const options = [correct, wrong].sort(() => Math.random() - 0.5);
+
+    const container = document.getElementById("quizContainer");
+
+    container.innerHTML = `
+        <p><b>${q.q}</b></p>
+        <button onclick="answerQuiz('${options[0]}','${correct}')">${options[0]}</button>
+        <button onclick="answerQuiz('${options[1]}','${correct}')">${options[1]}</button>
+    `;
+}
+
+function answerQuiz(selected, correct){
+
+    if(selected === correct){
+        quizScore += 5;
+    }
+
+    quizIndex++;
+
+    document.getElementById("quizScore").innerText = quizScore;
+
+    showQuestion();
+}
+
+function finishQuiz(){
+
+    const result = document.getElementById("quizResult");
+    result.style.display = "block";
+
+    if(quizScore >= 85){
+        result.innerHTML = `
+        <h3>🎉 Selamat! Kamu sudah berhasil melewati kuis! 🎉</h3>
+        <h3>Astrid pasti sudah belajar sama cwo-cwonya sama seperti di gambar</h3>
+        <img src="images/win1.jpg">
+        `;
+    }
+    else if(quizScore >= 70){
+        result.innerHTML = `<h3>👍 Skor cukup, tapi belum maksimal!</h3>`;
+    }
+    else{
+        result.innerHTML = `<h3>❌ Skor kurang dari 70, coba lagi!</h3>`;
+        showJumpscare("images/scary.jpg");
+    }
+}
+
+function closeQuiz(){
+    document.getElementById("quizContainer").innerHTML = "";
+    document.getElementById("quizResult").style.display = "none";
+}
+</script>
+</body>
+</html>
